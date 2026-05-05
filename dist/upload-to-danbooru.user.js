@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Upload To Danbooru
 // @author       hdk5
-// @version      20251213184813
+// @version      20260505153607
 // @description  another userscript for uploading to danbooru
 // @namespace    https://github.com/hdk5/danbooru.user.js
 // @homepageURL  https://github.com/hdk5/danbooru.user.js
@@ -478,7 +478,7 @@ function initializePixiv() {
       'ex-utb-upload-button-bottom-left',
     ],
     asyncAttach: true,
-    callback: async ($el, $btn) => $btn.insertBefore($el),
+    callback: async ($el, $btn) => $btn.insertAfter($el),
   });
 }
 
