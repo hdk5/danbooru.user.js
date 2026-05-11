@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Upload To Danbooru
 // @author       hdk5
-// @version      20260511075859
+// @version      20260511080240
 // @description  another userscript for uploading to danbooru
 // @namespace    https://github.com/hdk5/danbooru.user.js
 // @homepageURL  https://github.com/hdk5/danbooru.user.js
@@ -517,6 +517,9 @@ function initializeNijie() {
     .ex-utb-upload-button-icon {
       border: unset !important;
       padding: unset !important;
+      border-radius: unset !important;
+      width: unset !important;
+      height: unset !important;
     }
   `);
 
