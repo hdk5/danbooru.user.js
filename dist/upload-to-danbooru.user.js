@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Upload To Danbooru
 // @author       hdk5
-// @version      20260505153607
+// @version      20260511075859
 // @description  another userscript for uploading to danbooru
 // @namespace    https://github.com/hdk5/danbooru.user.js
 // @homepageURL  https://github.com/hdk5/danbooru.user.js
@@ -509,6 +509,11 @@ function initializeFanbox() {
 
 function initializeNijie() {
   GM_addStyle(`
+    .ex-utb-upload-button {
+      width: 24px;
+      height: 24px;
+    }
+
     .ex-utb-upload-button-icon {
       border: unset !important;
       padding: unset !important;
@@ -518,7 +523,7 @@ function initializeNijie() {
   // Post thumbnails
   findAndAttach({
     selector: '.nijie',
-    classes: ['ex-utb-upload-button-absolute'],
+    classes: ['ex-utb-upload-button-absolute', 'ex-utb-upload-button-bottom-left'],
     asyncAttach: true,
     toUrl: async el => $(el).find('a').prop('href'),
     callback: async ($el, $btn) => $el.find('.mozamoza').parent().prepend($btn),
