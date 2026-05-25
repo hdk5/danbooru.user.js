@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Danbooru - Copy Commentary
 // @author       hdk5
-// @version      20260313132501
+// @version      20260525203715
 // @namespace    https://github.com/hdk5/danbooru.user.js
 // @homepageURL  https://github.com/hdk5/danbooru.user.js
 // @supportURL   https://github.com/hdk5/danbooru.user.js/issues
@@ -44,6 +44,14 @@ const CSS = `
     display: flex;
     flex-wrap: wrap;
     column-gap: 0.5rem;
+  }
+
+  .copy-commentary-query:has(button[disabled]) {
+    cursor: wait;
+  }
+
+  .copy-commentary-query:has(button[disabled]) * {
+    pointer-events: none;
   }
 
   .copy-commentary-status-pending,
@@ -93,12 +101,14 @@ const CSS = `
     display: none;
   }
 
-  .copy-commentary-results-table:has(tbody:empty) + .copy-commentary-actions {
+  .copy-commentary-actions:has(.copy-commentary-results-table tbody:empty) {
     display: none;
   }
 
   .copy-commentary-actions {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
   }
 `;
 
@@ -165,7 +175,7 @@ setTimeout(() => {
   });
   $shortcutsWrapper.append($sourceShortcut);
 
-  const $copyCommentaryDetails = $('<details>', { class: 'copy-commentary' });
+  const $copyCommentaryDetails = $('<div>', { class: 'copy-commentary' });
 
   const $queryWrapper = $('<div>', { class: 'copy-commentary-query' });
   const $queryLabel = $('<label>', {
@@ -246,13 +256,12 @@ setTimeout(() => {
   );
 
   const $actionsWrapper = $('<div>', { class: 'copy-commentary-actions' });
-  $actionsWrapper.append($submitButton, $tagScriptWrapper);
+  $actionsWrapper.append($resultsTable, $submitButton, $tagScriptWrapper);
 
   $addCommentaryDialog.append($copyCommentaryDetails);
-  $copyCommentaryDetails.append($('<summary>', { text: 'Copy Commentary' }));
+  $copyCommentaryDetails.append($('<h2>', { text: 'Copy Commentary' }));
   $copyCommentaryDetails.append(
     $queryWrapper,
-    $resultsTable,
     $actionsWrapper,
   );
 
@@ -311,6 +320,16 @@ setTimeout(() => {
     }
   };
 
+  const collectInitialPostIds = () => {
+    const ids = [
+      postId,
+      $(`#has-children-relationship-preview .post-preview`).map((_, element) => $(element).data('id')).get(),
+      $(`#has-parent-relationship-preview .post-preview`).map((_, element) => $(element).data('id')).get(),
+    ];
+
+    return _(ids).flatten().compact().uniq().sort().value();
+  };
+
   const submitCommentary = async () => {
     $submitButton.prop('disabled', true);
     const $checkedRows = $resultsTbody.find('input[type="checkbox"]:checked');
@@ -329,7 +348,6 @@ setTimeout(() => {
         await $.post(`/posts/${postId}/artist_commentary/create_or_update.json`, payload);
 
         setStatus($statusCell, 'success');
-        uncheckRow($row, $checkbox);
       }
       catch (error) {
         console.error('Failed to submit commentary', postId, error);
@@ -370,7 +388,6 @@ setTimeout(() => {
           });
 
           setStatus($statusCell, 'success');
-          uncheckRow($row, $checkbox);
         }
         catch (error) {
           console.error('Failed to submit tag script', postId, error);
@@ -415,15 +432,6 @@ setTimeout(() => {
       .text(status);
   };
 
-  const uncheckRow = ($row, $checkbox) => {
-    const commentaryStatus = $row.find('.copy-commentary-cell-status').text().trim().toLowerCase();
-    const tagScriptStatus = $row.find('.copy-commentary-cell-tag-script-status').text().trim().toLowerCase();
-
-    if (commentaryStatus === 'success' && tagScriptStatus === 'success') {
-      $checkbox.prop('checked', false).trigger('change');
-    }
-  };
-
   const onClickShortcut = (ev, tag) => {
     ev.preventDefault();
     $queryInput.val(tag);
@@ -443,4 +451,8 @@ setTimeout(() => {
       $tagScriptInput.val(`${$tagScriptInput.val().trim()} ${tag}`.trim());
     }
   };
+
+  new Danbooru.Autocomplete($tagScriptInput, 'tag_query');
+  fillTable(collectInitialPostIds());
+  updateSelectAllState();
 }, 0);
