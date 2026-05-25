@@ -97,13 +97,36 @@ Shows webp compression info on upload/media asset page:
 - frames count per type for animations;
 - estimated quality (0-100) for lossy.
 
-[Install](/dist/estimate-jpeg-quality.user.js?raw=1)
+[Install](/dist/estimate-webp-quality.user.js?raw=1)
 
 ### Frontpage
 
 Transforms the frontpage (`/`) into the imitation of the old `static-index` page with catgirls counter.
 
 [Install](/dist/frontpage.user.js?raw=1)
+
+### Copy Commentary
+
+Adds tools to copy commentary and apply tag scripts to related posts on the Add Commentary dialog.
+
+<details>
+   <summary>Preview</summary>
+   <img src="readme/copy-commentary.png">
+</details>
+
+[Install](/dist/copy-commentary.user.js?raw=1)
+
+### Fix Pixiv Source
+
+Adds a button on the upload page to quickly fix stale pixiv source urls in case of md5-match revisions.
+
+[Install](/dist/fix-pixiv-source.user.js?raw=1)
+
+### XHS - Copy DText
+
+Adds a "Copy DText" button on Xiaohongshu note pages to convert note text into DText and copy it.
+
+[Install](/dist/xhs-copy-dtext.user.js?raw=1)
 
 ### Old scripts
 
