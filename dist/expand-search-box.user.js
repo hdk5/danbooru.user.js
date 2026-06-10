@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Danbooru - Expand Search Box
 // @author       hdk5
-// @version      20260610165309
+// @version      20260610172136
 // @namespace    https://github.com/hdk5/danbooru.user.js
 // @homepageURL  https://github.com/hdk5/danbooru.user.js
 // @supportURL   https://github.com/hdk5/danbooru.user.js/issues
@@ -55,7 +55,7 @@ setTimeout(() => {
   new Danbooru.Autocomplete($textarea, 'tag_query');
 
   function recalculateInputHeight() {
-    $textarea.css('height', 'auto');
+    $textarea.css('height', 0);
     $textarea.css('height', `${textarea.scrollHeight}px`);
   }
 }, 0);
