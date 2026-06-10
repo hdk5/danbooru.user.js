@@ -1,0 +1,1 @@
+../dist/expand-search-box.user.js
