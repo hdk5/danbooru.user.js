@@ -1,18 +1,20 @@
-declare class Blacklist {
-  static Rule = class {
-    constructor(blacklist: Blacklist, string: string)
-    match(post: BlacklistPost): boolean
-  }
+declare class BlacklistRule {
+  constructor(blacklist: Blacklist, string: string)
+  string: string
+  match(post: BlacklistPost): boolean
+}
 
-  static Post = class {
-    constructor(post: PostHTMLElement, blacklist: Blacklist)
-  }
+declare class BlacklistPost {
+  post: PostHTMLElement
+}
+
+declare class Blacklist {
+  static Rule: typeof BlacklistRule
+  static Post: typeof BlacklistPost
 
   rules: BlacklistRule[]
   posts: BlacklistPost[]
-  initialize(rules: string[]): void
   apply(): void
-  cleanupStorage(): void
 }
 
 declare let Danbooru: {
