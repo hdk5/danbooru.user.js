@@ -1,5 +1,4 @@
 import antfu from '@antfu/eslint-config';
-import solid from 'eslint-plugin-solid/configs/typescript';
 
 export default antfu(
   {
@@ -10,6 +9,7 @@ export default antfu(
     typescript: {
       tsconfigPath: 'tsconfig.json',
     },
+    solid: true,
     formatters: {
       css: true,
       html: true,
@@ -17,7 +17,13 @@ export default antfu(
     },
   },
   {
-    files: ['**/*.{ts,tsx}'],
-    ...solid,
+    // antfu's solid preset sets `project`, which clashes with the
+    // `projectService` set by its typescript preset
+    files: ['**/*.?([cm])[jt]sx'],
+    languageOptions: {
+      parserOptions: {
+        project: null,
+      },
+    },
   },
 );
