@@ -1,4 +1,5 @@
 /* eslint-disable test/prefer-lowercase-title */
+import { expect, it } from 'vitest'
 import { Range } from '../src/Range'
 
 it('RangeEq', () => {

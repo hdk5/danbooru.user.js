@@ -12,7 +12,8 @@
   "scripts": {
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@antfu/eslint-config": "^5.0.0",
@@ -21,7 +22,6 @@
     "@babel/register": "^7.27.1",
     "@tsconfig/strictest": "^2.0.5",
     "@types/eslint": "^9.6.1",
-    "@types/jest": "^30.0.0",
     "@types/jquery": "^3.5.32",
     "@types/lodash": "^4.17.20",
     "@types/node": "^24.1.0",
@@ -35,15 +35,14 @@
     "eslint-plugin-solid": "^0.14.5",
     "eslint-webpack-plugin": "^5.0.2",
     "fork-ts-checker-webpack-plugin": "^9.1.0",
-    "jest": "^30.0.5",
     "jquery": "^3.7.1",
     "lodash": "^4.17.21",
     "sass": "^1.89.2",
     "sass-loader": "^16.0.5",
     "solid-js": "^1.9.7",
-    "ts-jest": "^29.4.0",
     "type-fest": "^4.41.0",
     "typescript": "^5.8.3",
+    "vitest": "^5.1.2",
     "webpack": "^5.100.2",
     "webpack-cli": "^6.0.1",
     "webpack-dev-server": "^5.2.2",
