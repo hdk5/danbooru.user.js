@@ -22,9 +22,9 @@
   $
 */
 
-GM_addStyle(`body { visibility: hidden; }`)
+GM_addStyle(`body { visibility: hidden; }`);
 
-const RESOURCE_HASH = '202ec3a9b9af44912b6b553cfea94f9d51b55882'
+const RESOURCE_HASH = '202ec3a9b9af44912b6b553cfea94f9d51b55882';
 const THEMES = {
   'Gelbooru': { slug: 'gelbooru', ext: 'gif', rendering: 'pixelated' },
   'Gelbooru (NSFW)': { slug: 'gelbooru-h', ext: 'png', rendering: 'pixelated' },
@@ -35,7 +35,7 @@ const THEMES = {
   'Girls Band Cry': { slug: 'garukura', ext: 'png', rendering: 'smooth' },
   'Lain Iwakura': { slug: 'lain', ext: 'png', rendering: 'smooth' },
   'Urushi Yaotome': { slug: 'urushi', ext: 'gif', rendering: 'smooth' },
-}
+};
 
 GM_config.init({
   id: 'DanbooruFrontpageConfig',
@@ -56,29 +56,30 @@ GM_config.init({
   `,
   events: {
     save() {
-      updateCounterUrls()
+      updateCounterUrls();
     },
   },
-})
+});
 
 GM_registerMenuCommand('Settings', () => {
-  GM_config.open()
-})
+  GM_config.open();
+});
 
 function getCounterUrl(n, theme) {
-  theme ??= GM_config.get('theme')
-  const { slug, ext } = THEMES[theme]
-  return `https://raw.githubusercontent.com/hdk5/danbooru.user.js/${RESOURCE_HASH}/resource/counter/${slug}/${n}.${ext}`
+  theme ??= GM_config.get('theme');
+  const { slug, ext } = THEMES[theme];
+  return `https://raw.githubusercontent.com/hdk5/danbooru.user.js/${RESOURCE_HASH}/resource/counter/${slug}/${n}.${ext}`;
 }
 
 function updateCounterUrls() {
-  for (let n = 0; n <= 9; ++n)
-    $(`.counter-girl img[alt=${n}]`).attr('src', getCounterUrl(n))
+  for (let n = 0; n <= 9; ++n) {
+    $(`.counter-girl img[alt=${n}]`).attr('src', getCounterUrl(n));
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  const theme = GM_config.get('theme')
-  const { rendering } = THEMES[theme]
+  const theme = GM_config.get('theme');
+  const { rendering } = THEMES[theme];
   // https://gitlab.com/hdk5/danbooru/-/blob/c0e5fd445f81497e19391177b1fed6c831a6e391/app/javascript/src/styles/specific/static_index.scss
   GM_addStyle(`
 header#top, nav#nav {
@@ -142,18 +143,18 @@ div.counter-girl img {
   height: 150px;
   image-rendering: ${rendering};
 }
-  `)
+  `);
 
   // https://gitlab.com/hdk5/danbooru/-/blob/c0e5fd445f81497e19391177b1fed6c831a6e391/app/views/static/index.html.erb
-  const $cStatic = $(`<div id="c-static"></div>`)
-  const $aIndex = $('<div id="a-index"></div>')
-  $cStatic.append($aIndex)
+  const $cStatic = $(`<div id="c-static"></div>`);
+  const $aIndex = $('<div id="a-index"></div>');
+  $cStatic.append($aIndex);
 
-  const $searchBoxForm = $('form#search-box-form')
-  $aIndex.append($searchBoxForm)
+  const $searchBoxForm = $('form#search-box-form');
+  $aIndex.append($searchBoxForm);
 
-  const postCount = $('article[data-id]').attr('data-id') || ''
-  const $counterGirls = $(`<div id="counter-girls"></div>`)
+  const postCount = $('article[data-id]').attr('data-id') || '';
+  const $counterGirls = $(`<div id="counter-girls"></div>`);
   postCount.split('').forEach((n) => {
     $counterGirls.append(
       $('<div>', {
@@ -162,15 +163,15 @@ div.counter-girl img {
           alt: n,
         }),
       }),
-    )
-  })
-  $aIndex.append($counterGirls)
+    );
+  });
+  $aIndex.append($counterGirls);
 
-  $('.current').removeClass('current')
-  $('menu#subnav-menu').remove()
-  $('#c-posts').remove()
-  $('#page').append($cStatic)
-  updateCounterUrls()
+  $('.current').removeClass('current');
+  $('menu#subnav-menu').remove();
+  $('#c-posts').remove();
+  $('#page').append($cStatic);
+  updateCounterUrls();
 
-  GM_addStyle(`body { visibility: unset; }`)
-})
+  GM_addStyle(`body { visibility: unset; }`);
+});

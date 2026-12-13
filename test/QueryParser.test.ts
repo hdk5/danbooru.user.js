@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { expect, it } from 'vitest';
 import {
   ASTAll,
   ASTAnd,
@@ -8,8 +8,8 @@ import {
   ASTOr,
   ASTTag,
   ASTWildcard,
-} from '../src/AST'
-import { QueryParser } from '../src/QueryParser'
+} from '../src/AST';
+import { QueryParser } from '../src/QueryParser';
 
 it.each([
   {
@@ -1576,6 +1576,6 @@ it.each([
     ast: new ASTNone(),
   },
 ])('.parse(`$query`)', ({ query, ast }) => {
-  const parsed = QueryParser.parse(query, ['meta'])
-  expect(parsed).toStrictEqual(ast)
-})
+  const parsed = QueryParser.parse(query, ['meta']);
+  expect(parsed).toStrictEqual(ast);
+});

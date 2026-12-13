@@ -1,47 +1,49 @@
-import type { VoidComponent } from 'solid-js'
-import type { ValueOf } from 'type-fest'
-import { clsx } from 'clsx'
-import $ from 'jquery'
-import _ from 'lodash'
-import { createEffect, createRoot, createSignal, For, on, Show } from 'solid-js'
+import type { VoidComponent } from 'solid-js';
+import type { ValueOf } from 'type-fest';
+import { clsx } from 'clsx';
+import $ from 'jquery';
+import _ from 'lodash';
+import { createEffect, createRoot, createSignal, For, on, Show } from 'solid-js';
 
-import { ChevronDownIcon, SpinnerIcon } from './icons'
-import css from './tag-preview.user.scss'
-import { createLazyResource } from './util'
+import { ChevronDownIcon, SpinnerIcon } from './icons';
+import css from './tag-preview.user.scss';
+import { createLazyResource } from './util';
 
-GM_addStyle(css)
+GM_addStyle(css);
 
-const QUERY_CHUNK = 1000
+const QUERY_CHUNK = 1000;
 
-const $post_tag_string = $<HTMLTextAreaElement>('#post_tag_string')
-const $post_old_tag_string = $<HTMLInputElement>('#post_old_tag_string')
+const $post_tag_string = $<HTMLTextAreaElement>('#post_tag_string');
+const $post_old_tag_string = $<HTMLInputElement>('#post_old_tag_string');
 
 function getAutoTags(tag: string) {
-  const tags = [] as string[]
+  const tags = [] as string[];
 
-  const cosplayMatch = tag.match(/^(.+)_\(cosplay\)$/i)
+  const cosplayMatch = tag.match(/^(.+)_\(cosplay\)$/i);
   if (cosplayMatch) {
-    const [, name] = cosplayMatch as [string, string]
-    tags.push(name)
-    tags.push('cosplay')
+    const [, name] = cosplayMatch as [string, string];
+    tags.push(name);
+    tags.push('cosplay');
   }
 
-  if (tag.match(/_school_uniform$/i))
-    tags.push('school_uniform')
+  if (/_school_uniform$/i.test(tag)) {
+    tags.push('school_uniform');
+  }
 
-  if (tag.match(/_\(meme\)$/i))
-    tags.push('meme')
+  if (/_\(meme\)$/i.test(tag)) {
+    tags.push('meme');
+  }
 
-  return tags
+  return tags;
 }
 
 interface TagRecord {
   readonly [name: string]: {
-    readonly category: number
-    readonly deprecated: boolean
-    readonly alias: string | null
-    readonly implications: readonly string[]
-  }
+    readonly category: number;
+    readonly deprecated: boolean;
+    readonly alias: string | null;
+    readonly implications: readonly string[];
+  };
 }
 async function fetchTags(): Promise<TagRecord> {
   const defaultTag = {
@@ -49,25 +51,26 @@ async function fetchTags(): Promise<TagRecord> {
     deprecated: false,
     alias: null,
     implications: [],
-  } as ValueOf<TagRecord>
+  } as ValueOf<TagRecord>;
 
-  const tagNames = currentTags()
+  const tagNames = currentTags();
   const tags = _(tagNames)
     .keyBy()
     .mapValues(() => defaultTag)
-    .value()
+    .value();
 
-  const visited = [] as string[]
+  const visited = [] as string[];
   for (;;) {
     const tagsChunk = _(tags)
       .keys()
       .difference(visited)
       .slice(0, QUERY_CHUNK)
-      .value()
-    visited.push(...tagsChunk)
+      .value();
+    visited.push(...tagsChunk);
 
-    if (_.isEmpty(tagsChunk))
-      break
+    if (_.isEmpty(tagsChunk)) {
+      break;
+    }
 
     const data = await $.post('/tags.json', {
       _method: 'get',
@@ -77,16 +80,16 @@ async function fetchTags(): Promise<TagRecord> {
         name_array: tagsChunk,
       },
     }) as {
-      name: string
-      category: number
-      is_deprecated: boolean
+      name: string;
+      category: number;
+      is_deprecated: boolean;
       antecedent_alias?: {
-        consequent_name: string
-      }
+        consequent_name: string;
+      };
       antecedent_implications: {
-        consequent_name: string
-      }[]
-    }[]
+        consequent_name: string;
+      }[];
+    }[];
 
     data.forEach((data) => {
       const tag = tags[data.name] = {
@@ -97,26 +100,28 @@ async function fetchTags(): Promise<TagRecord> {
           ...data.antecedent_implications.map(i => i.consequent_name),
           ...getAutoTags(data.name),
         ],
-      } as ValueOf<TagRecord>
+      } as ValueOf<TagRecord>;
 
-      if (tag.alias !== null)
-        tags[tag.alias] ??= defaultTag
+      if (tag.alias !== null) {
+        tags[tag.alias] ??= defaultTag;
+      }
 
-      for (const implication of tag.implications)
-        tags[implication] ??= defaultTag
-    })
+      for (const implication of tag.implications) {
+        tags[implication] ??= defaultTag;
+      }
+    });
   }
 
-  return tags
+  return tags;
 }
 
 interface TagTree {
   readonly [name: string]: {
-    readonly category: number
-    readonly deprecated: boolean
-    readonly aliases: readonly string[]
-    readonly implications: TagTree
-  }
+    readonly category: number;
+    readonly deprecated: boolean;
+    readonly aliases: readonly string[];
+    readonly implications: TagTree;
+  };
 }
 function makeTagTree(tags: TagRecord) {
   // TODO: consider reversed direction option
@@ -135,9 +140,9 @@ function makeTagTree(tags: TagRecord) {
         level + 1,
       ),
     }))
-    .value()
+    .value();
 
-  return recursive(tags)
+  return recursive(tags);
 }
 
 function parseTagString(tags: string): string[] {
@@ -145,23 +150,23 @@ function parseTagString(tags: string): string[] {
   // - quoted metatag values (source:"a \' b")
   // - category changes (char:a)
   // - etc.
-  return Danbooru.Utility.splitWords(tags.toLowerCase())
+  return Danbooru.Utility.splitWords(tags.toLowerCase());
 }
 
 function currentTags(): string[] {
-  const tagString = $post_tag_string.val() ?? ''
-  return parseTagString(tagString)
+  const tagString = $post_tag_string.val() ?? '';
+  return parseTagString(tagString);
 }
 
 function oldTags(): string[] {
-  const tagString = $post_old_tag_string.val() ?? ''
-  return parseTagString(tagString)
+  const tagString = $post_old_tag_string.val() ?? '';
+  return parseTagString(tagString);
 }
 
 interface MakeTagStringOptions {
-  deprecated?: boolean | 'keep'
-  aliased?: boolean
-  implicated?: boolean
+  deprecated?: boolean | 'keep';
+  aliased?: boolean;
+  implicated?: boolean;
 }
 function makeTagString(
   tags: TagRecord,
@@ -171,12 +176,12 @@ function makeTagString(
     implicated = true,
   }: MakeTagStringOptions = {},
 ): string {
-  const old = oldTags()
+  const old = oldTags();
   const implicit = _(tags)
     .map(tag => tag.implications)
     .flatten()
     .uniq()
-    .value()
+    .value();
 
   // TODO: think of a better way to order tags in both preview pane and input field:
   // - keep the original order
@@ -242,15 +247,15 @@ function makeTagString(
     .values()
     .sortBy(tags => tags[0]!.category || Number.POSITIVE_INFINITY)
     .map(tag => _(tag).map(tag => tag.name).join(' '))
-    .join('\n')
+    .join('\n');
 }
 
 const Tag: VoidComponent<{
-  name: string
-  type: number
-  deprecated: boolean
-  alias?: boolean
-  level: number
+  name: string;
+  type: number;
+  deprecated: boolean;
+  alias?: boolean;
+  level: number;
 }> = (props) => {
   return (
     <li class="flex items-center gap-1 w-fit leading-none">
@@ -276,12 +281,12 @@ const Tag: VoidComponent<{
         </a>
       </span>
     </li>
-  )
-}
+  );
+};
 
 const TagSubList: VoidComponent<{
-  tree: TagTree
-  level: number
+  tree: TagTree;
+  level: number;
 }> = props => (
   <For each={_(props.tree)
     .map((tag, name) => ({ name, ...tag }))
@@ -316,10 +321,10 @@ const TagSubList: VoidComponent<{
       </>
     )}
   </For>
-)
+);
 
 const TagList: VoidComponent<{
-  tags: TagRecord
+  tags: TagRecord;
 }> = props => (
   <ul class="tag-list">
     <TagSubList
@@ -327,72 +332,73 @@ const TagList: VoidComponent<{
       level={0}
     />
   </ul>
-)
+);
 
 const PreviewColumn: VoidComponent = () => {
-  const [collapsed, setCollapsed] = createSignal(true)
-  const toggleCollapsed = () => setCollapsed(collapsed => (!collapsed))
+  const [collapsed, setCollapsed] = createSignal(true);
+  const toggleCollapsed = () => setCollapsed(collapsed => (!collapsed));
 
   const [tags, { refetch: refetchTags }] = createLazyResource(
     // eslint-disable-next-line ts/promise-function-async
     () => fetchTags(),
     { initialValue: {} },
-  )
+  );
   createEffect(on(
     tags,
     () => Danbooru.RelatedTag.update_selected(),
     { defer: true },
-  ))
+  ));
 
   const onHeaderClick = (e: MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
-    toggleCollapsed()
+    e.preventDefault();
+    e.stopPropagation();
+    toggleCollapsed();
 
-    if (!collapsed() && e.button === 0 && !e.ctrlKey && !e.shiftKey && !e.metaKey && !e.altKey)
-      void refetchTags()
-  }
+    if (!collapsed() && e.button === 0 && !e.ctrlKey && !e.shiftKey && !e.metaKey && !e.altKey) {
+      void refetchTags();
+    }
+  };
 
   const onRefreshClick = (e: MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
+    e.preventDefault();
+    e.stopPropagation();
 
-    void refetchTags()
-  }
+    void refetchTags();
+  };
 
   const updateTagString = (opts: MakeTagStringOptions) => {
-    let tagString = makeTagString(tags(), opts)
-    tagString = `${tagString} `
+    let tagString = makeTagString(tags(), opts);
+    tagString = `${tagString} `;
 
     if ($post_tag_string.val() !== tagString) {
-      $post_tag_string.val(tagString)
+      $post_tag_string.val(tagString);
 
-      Danbooru.RelatedTag.update_selected()
-      $post_tag_string.trigger('input')
+      Danbooru.RelatedTag.update_selected();
+      $post_tag_string.trigger('input');
     }
-  }
+  };
 
   const onExpandClick = (e: MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
+    e.preventDefault();
+    e.stopPropagation();
 
     updateTagString({
       deprecated: 'keep',
       aliased: false,
       implicated: true,
-    })
-  }
+    });
+  };
 
   const onCompactClick = (e: MouseEvent) => {
-    e.preventDefault()
-    e.stopPropagation()
+    e.preventDefault();
+    e.stopPropagation();
 
     updateTagString({
       deprecated: 'keep',
       aliased: false,
       implicated: false,
-    })
-  }
+    });
+  };
 
   return (
     <div
@@ -426,9 +432,10 @@ const PreviewColumn: VoidComponent = () => {
         <TagList tags={tags()} />
       </Show>
     </div>
-  )
-}
+  );
+};
 
-const $related_tags_container = $<HTMLDivElement>('#related-tags-container')
-if ($related_tags_container.length === 1)
-  createRoot(() => $related_tags_container.prepend(<PreviewColumn /> as HTMLDivElement))
+const $related_tags_container = $<HTMLDivElement>('#related-tags-container');
+if ($related_tags_container.length === 1) {
+  createRoot(() => $related_tags_container.prepend(<PreviewColumn /> as HTMLDivElement));
+}

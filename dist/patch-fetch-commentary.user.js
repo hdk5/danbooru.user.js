@@ -27,44 +27,44 @@
 
 // Set "booru" value in your userscript manager's settings
 if (GM_getValue('booru') === undefined) {
-  GM_setValue('booru', 'https://danbooru.donmai.us')
+  GM_setValue('booru', 'https://danbooru.donmai.us');
 }
 
-const _from_source = Danbooru.ArtistCommentary.from_source
+const _from_source = Danbooru.ArtistCommentary.from_source;
 const from_source = async function (source) {
-  const booru = GM_getValue('booru')
+  const booru = GM_getValue('booru');
   const request = await GM.xmlHttpRequest({
     url: `${booru}/source.json?url=${encodeURIComponent(source)}`,
     responseType: 'json',
-  })
-  const data = request.response
+  });
+  const data = request.response;
 
   return {
     original_title: data.artist_commentary.dtext_title,
     original_description: data.artist_commentary.dtext_description,
     source,
-  }
-}
+  };
+};
 
-const _fill_commentary = Danbooru.ArtistCommentary.fill_commentary
+const _fill_commentary = Danbooru.ArtistCommentary.fill_commentary;
 Danbooru.ArtistCommentary.fill_commentary = function (...args) {
-  Danbooru.ArtistCommentary.from_source = _from_source
-  return _fill_commentary.apply(this, args)
-}
+  Danbooru.ArtistCommentary.from_source = _from_source;
+  return _fill_commentary.apply(this, args);
+};
 
 GM_addStyle(`
   form#fetch-commentary input#commentary_source {
     max-width: 63%;
   }
-`)
+`);
 
-const $submit = $('#fetch-commentary button[type="submit"]')
+const $submit = $('#fetch-commentary button[type="submit"]');
 const $patched_submit = $('<button/>', {
   text: 'Fetch (alt.)',
-})
-$submit.after($patched_submit)
-$patched_submit.before(' ')
+});
+$submit.after($patched_submit);
+$patched_submit.before(' ');
 $patched_submit.on('click', () => {
-  Danbooru.ArtistCommentary.from_source = from_source
-  return Danbooru.ArtistCommentary.fetch_commentary()
-})
+  Danbooru.ArtistCommentary.from_source = from_source;
+  return Danbooru.ArtistCommentary.fetch_commentary();
+});

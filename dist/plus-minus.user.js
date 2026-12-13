@@ -26,46 +26,50 @@ span:has(.wiki-link) {
 span:has(.wiki-link):after {
   content: "\\FEFF";
 }
-`)
+`);
 
-  let query
-  const params = (new URL(document.location)).searchParams
-  if (params.has('q'))
-    query = params.get('q')
-  else if (params.has('tags'))
-    query = params.get('tags')
-  else
-    return
+  let query;
+  const params = (new URL(document.location)).searchParams;
+  if (params.has('q')) {
+    query = params.get('q');
+  }
+  else if (params.has('tags')) {
+    query = params.get('tags');
+  }
+  else {
+    return;
+  }
 
   $('.tag-list .search-tag').each((i, el) => {
-    const $el = $(el)
+    const $el = $(el);
 
-    const tagName = $el.closest('li').attr('data-tag-name')
-    if (tagName === undefined)
-      return
+    const tagName = $el.closest('li').attr('data-tag-name');
+    if (tagName === undefined) {
+      return;
+    }
 
-    const plusQuery = `${query} ${tagName}`
-    const minusQuery = `${query} -${tagName}`
+    const plusQuery = `${query} ${tagName}`;
+    const minusQuery = `${query} -${tagName}`;
 
-    const plusUrl = `/posts?tags=${encodeURIComponent(plusQuery)}`
-    const minusUrl = `/posts?tags=${encodeURIComponent(minusQuery)}`
+    const plusUrl = `/posts?tags=${encodeURIComponent(plusQuery)}`;
+    const minusUrl = `/posts?tags=${encodeURIComponent(minusQuery)}`;
 
     const $plusBtn = $('<a>', {
       text: '+',
       href: plusUrl,
       class: 'search-inc-tag',
-    })
+    });
     const $minusBtn = $('<a>', {
       text: '-',
       href: minusUrl,
       class: 'search-exl-tag',
-    })
+    });
 
-    const $wikiLink = $el.closest('li').find('.wiki-link')
+    const $wikiLink = $el.closest('li').find('.wiki-link');
 
-    $wikiLink.after($minusBtn)
-    $wikiLink.after(' ')
-    $wikiLink.after($plusBtn)
-    $wikiLink.after(' ')
-  })
-})()
+    $wikiLink.after($minusBtn);
+    $wikiLink.after(' ');
+    $wikiLink.after($plusBtn);
+    $wikiLink.after(' ');
+  });
+})();

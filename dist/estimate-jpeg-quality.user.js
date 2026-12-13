@@ -29,83 +29,88 @@ const markerLenBytes = {
   0x92: 0, 0x93: 0,
   0x74: 4, 0x75: 4, 0x77: 4,
   /* eslint-enable antfu/consistent-list-newline */
-}
+};
 
 function extractJPEGMetadata(data) {
-  const dqtList = []
-  let subsampling
+  const dqtList = [];
+  let subsampling;
 
-  let offset = 0
+  let offset = 0;
 
   for (; offset < data.length - 1; offset++) {
-    if (data[offset] === 0xFF && data[offset + 1] === 0xD8)
-      break
+    if (data[offset] === 0xFF && data[offset + 1] === 0xD8) {
+      break;
+    }
   }
 
-  offset += 2
+  offset += 2;
 
   for (; offset < data.length - 1; offset++) {
-    if (data[offset] !== 0xFF)
-      continue
-
-    const marker = data[offset + 1]
-
-    if (marker === 0xFF)
-      continue
-    if (marker === 0xD9 || marker === 0xDA || marker === 0x93)
-      break
-
-    let length = 0
-    for (let n = 0; n < (markerLenBytes[marker] ?? 2); n++) {
-      length <<= 8
-      length |= data[offset + 2 + n]
+    if (data[offset] !== 0xFF) {
+      continue;
     }
 
-    const segment = data.slice(offset + 2 + 2, offset + 2 + length)
-    offset += length + 1
+    const marker = data[offset + 1];
+
+    if (marker === 0xFF) {
+      continue;
+    }
+    if (marker === 0xD9 || marker === 0xDA || marker === 0x93) {
+      break;
+    }
+
+    let length = 0;
+    for (let n = 0; n < (markerLenBytes[marker] ?? 2); n++) {
+      length <<= 8;
+      length |= data[offset + 2 + n];
+    }
+
+    const segment = data.slice(offset + 2 + 2, offset + 2 + length);
+    offset += length + 1;
 
     // DQT
     // https://github.com/exiftool/exiftool/blob/b6d6096376f940912506e2df7a11ce57ac144269/lib/Image/ExifTool.pm#L7422
     if (marker === 0xDB) {
-      const num = segment[0] & 0x0F // table number
-      dqtList[num] = segment
+      const num = segment[0] & 0x0F; // table number
+      dqtList[num] = segment;
     }
 
     // SOF
     // https://github.com/exiftool/exiftool/blob/b6d6096376f940912506e2df7a11ce57ac144269/lib/Image/ExifTool.pm#L7204
     if ((marker & 0xF0) === 0xC0 && (marker === 0xC0 || (marker & 0x03)) && subsampling === undefined) {
-      subsampling = ''
+      subsampling = '';
       for (let i = 0; i < segment[5]; ++i) {
-        const factor = segment[6 + 3 * i + 1]
-        subsampling += (factor >> 4)
-        subsampling += (factor & 0x0F)
+        const factor = segment[6 + 3 * i + 1];
+        subsampling += (factor >> 4);
+        subsampling += (factor & 0x0F);
       }
     }
   }
 
-  return { dqtList, subsampling }
+  return { dqtList, subsampling };
 }
 
 // https://github.com/exiftool/exiftool/blob/b6d6096376f940912506e2df7a11ce57ac144269/lib/Image/ExifTool/JPEGDigest.pm#L2450
 function estimateQuality(dqtList) {
-  const qtbl = []
-  let sum = 0
+  const qtbl = [];
+  let sum = 0;
   dqtList.filter(dqt => dqt !== undefined).forEach((dqt) => {
     for (let i = 1; i + 64 <= dqt.length; i += 65) {
-      const qt = dqt.slice(i, i + 64)
-      qt.forEach(v => sum += v)
-      qtbl.push(qt)
+      const qt = dqt.slice(i, i + 64);
+      qt.forEach(v => sum += v);
+      qtbl.push(qt);
     }
-  })
+  });
 
-  if (qtbl.length === 0)
-    return undefined
+  if (qtbl.length === 0) {
+    return undefined;
+  }
 
-  let hash = []
-  let sums = []
-  let qval = qtbl[0][2] + qtbl[0][53]
+  let hash = [];
+  let sums = [];
+  let qval = qtbl[0][2] + qtbl[0][53];
   if (qtbl.length > 1) {
-    qval += qtbl[1][0] + qtbl[1][63]
+    qval += qtbl[1][0] + qtbl[1][63];
     hash = [
       /* eslint-disable style/indent, style/no-multi-spaces, antfu/consistent-list-newline */
       1020, 1015,  932,  848,  780,  735,  702,  679,  660,  645,
@@ -119,7 +124,7 @@ function estimateQuality(dqtList) {
         94,   90,   84,   79,   74,   70,   64,   59,   55,   49,
         45,   40,   34,   30,   25,   20,   15,   11,    6,    4,
       /* eslint-enable style/indent, style/no-multi-spaces, antfu/consistent-list-newline */
-    ]
+    ];
     sums = [
       /* eslint-disable style/indent, style/no-multi-spaces, antfu/consistent-list-newline */
       32640, 32635, 32266, 31495, 30665, 29804, 29146, 28599, 28104, 27670,
@@ -133,7 +138,7 @@ function estimateQuality(dqtList) {
        3509,  3326,  3139,  2957,  2775,  2586,  2405,  2216,  2037,  1846,
        1666,  1483,  1297,  1109,   927,   735,   554,   375,   201,   128,
       /* eslint-enable style/indent, style/no-multi-spaces, antfu/consistent-list-newline */
-    ]
+    ];
   }
   else {
     hash = [
@@ -149,7 +154,7 @@ function estimateQuality(dqtList) {
        50,   48,   44,   42,   39,   37,   34,   31,   29,   26,
        24,   21,   18,   16,   13,   11,    8,    6,    3,    2,
       /* eslint-enable style/indent, style/no-multi-spaces, antfu/consistent-list-newline */
-    ]
+    ];
     sums = [
       /* eslint-disable style/indent, style/no-multi-spaces, antfu/consistent-list-newline */
       16320, 16315, 15946, 15277, 14655, 14073, 13623, 13230, 12859, 12560,
@@ -163,34 +168,37 @@ function estimateQuality(dqtList) {
        1398,  1326,  1251,  1179,  1109,  1031,   961,   884,   814,   736,
         667,   592,   518,   441,   369,   292,   221,   151,    86,    64,
       /* eslint-enable style/indent, style/no-multi-spaces, antfu/consistent-list-newline */
-    ]
+    ];
   }
 
   for (let i = 0; i < 100; i++) {
-    if (qval >= hash[i] || sum >= sums[i])
-      return i + 1
+    if (qval >= hash[i] || sum >= sums[i]) {
+      return i + 1;
+    }
   }
 }
 
 $('.media-asset-component').each(async (i, el) => {
-  const $component = $(el)
-  const $image = $component.find('.media-asset-image')
+  const $component = $(el);
+  const $image = $component.find('.media-asset-image');
 
-  const imgUrl = $image.attr('src')
-  if (!imgUrl.endsWith('.jpg'))
-    return
+  const imgUrl = $image.attr('src');
+  if (!imgUrl.endsWith('.jpg')) {
+    return;
+  }
 
-  const imgBuffer = await fetch(imgUrl).then(response => response.arrayBuffer())
-  const imgData = new Uint8Array(imgBuffer)
+  const imgBuffer = await fetch(imgUrl).then(response => response.arrayBuffer());
+  const imgData = new Uint8Array(imgBuffer);
 
-  const { dqtList, subsampling } = extractJPEGMetadata(imgData)
-  const quality = estimateQuality(dqtList) ?? 'unknown'
-  const dqtString = dqtList.filter(dqt => dqt !== undefined).map(dqt => String.fromCharCode.apply(null, dqt)).join('\0')
+  const { dqtList, subsampling } = extractJPEGMetadata(imgData);
+  const quality = estimateQuality(dqtList) ?? 'unknown';
+  const dqtString = dqtList.filter(dqt => dqt !== undefined).map(dqt => String.fromCharCode.apply(null, dqt)).join('\0');
 
-  let dqtHash = CryptoJS.MD5(dqtString).toString()
-  if (subsampling !== null)
-    dqtHash += `:${subsampling}`
-  dqtHash += ` <${quality}>`
+  let dqtHash = CryptoJS.MD5(dqtString).toString();
+  if (subsampling !== null) {
+    dqtHash += `:${subsampling}`;
+  }
+  dqtHash += ` <${quality}>`;
 
-  $component.children().last().append($('<span>', { text: dqtHash }))
-})
+  $component.children().last().append($('<span>', { text: dqtHash }));
+});
