@@ -169,7 +169,7 @@ function extractTags() {
       if (match === null) {
         continue;
       }
-      let [_, metaTag, metaValue] = match;
+      let [, metaTag, metaValue] = match;
       if (metaTag === 'rating') {
         metaValue = metaValue[0];
         if (allowedRatings.includes(metaValue)) {
@@ -186,7 +186,7 @@ function extractTags() {
     tagString = tagString.filter((tag) => {
       const match = tag.match(/^([^:]*):(.*)$/);
       if (match) {
-        const [_, metaTag, metaValue] = match;
+        const [, metaTag] = match;
         if (METATAGS.includes(metaTag)) {
           return false;
         }
@@ -235,6 +235,7 @@ function extractTags() {
         return formData;
       })(),
     });
+    // eslint-disable-next-line no-console
     console.log(response);
 
     const responseHtml = (() => {

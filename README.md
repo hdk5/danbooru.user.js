@@ -61,7 +61,7 @@ Adds highlighting to the post create/edit tag input field.
 
 <details>
    <summary>Preview</summary>
-   <img src="readme/input-tag-highlight.png">
+   <img src="readme/input-tag-highlight.png" alt="Input Tag Highlight preview">
 </details>
 
 [Install](/dist/input-tag-highlight.user.js?raw=1)
@@ -111,7 +111,7 @@ Adds tools to copy commentary and apply tag scripts to related posts on the Add 
 
 <details>
    <summary>Preview</summary>
-   <img src="readme/copy-commentary.png">
+   <img src="readme/copy-commentary.png" alt="Copy Commentary preview">
 </details>
 
 [Install](/dist/copy-commentary.user.js?raw=1)

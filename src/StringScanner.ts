@@ -22,6 +22,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 */
 
+interface Stringable {
+  toString: () => string;
+}
+
 export class StringScanner {
   private source: string;
   private match!: string | null;
@@ -35,7 +39,7 @@ export class StringScanner {
    * @param source The string to be scanned. If not a string,
    * it will be converted using `toString()`
    */
-  constructor(source: { toString: () => string }) {
+  constructor(source: Stringable) {
     this.source = source.toString();
     this.reset();
   }

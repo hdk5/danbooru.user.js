@@ -14,6 +14,7 @@
 /* globals
   GM_addStyle
   $
+  Danbooru
 */
 
 /* eslint-disable no-use-before-define */
@@ -327,7 +328,7 @@ setTimeout(() => {
       $(`#has-parent-relationship-preview .post-preview`).map((_, element) => $(element).data('id')).get(),
     ];
 
-    return _(ids).flatten().compact().uniq().sort().value();
+    return [...new Set(ids.flat().filter(Boolean))].sort();
   };
 
   const submitCommentary = async () => {
@@ -452,6 +453,7 @@ setTimeout(() => {
     }
   };
 
+  // eslint-disable-next-line no-new
   new Danbooru.Autocomplete($tagScriptInput, 'tag_query');
   fillTable(collectInitialPostIds());
   updateSelectAllState();
