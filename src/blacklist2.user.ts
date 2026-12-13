@@ -3,24 +3,13 @@ import { Metatag } from './Metatag';
 import { Post } from './Post';
 import { QueryParser } from './QueryParser';
 
-class Blacklist extends Danbooru.Blacklist {
-  override apply() {
-    this.rules = this.rules.map(rule => rule instanceof Rule ? rule : new Rule(this, rule.string));
-    super.apply();
+const asts = new Map<string, AST>();
+
+Danbooru.Blacklist.Rule.prototype.match = function (this: BlacklistRule, post: BlacklistPost): boolean {
+  let ast = asts.get(this.string);
+  if (ast === undefined) {
+    ast = QueryParser.parse(this.string, Metatag.NAMES);
+    asts.set(this.string, ast);
   }
-}
-
-class Rule extends Danbooru.Blacklist.Rule {
-  ast: AST;
-
-  constructor(blacklist: Blacklist, string: string) {
-    super(blacklist, string);
-    this.ast = QueryParser.parse(string, Metatag.NAMES);
-  }
-
-  override match(post: BlacklistPost) {
-    return this.ast.match(new Post(post.post));
-  }
-}
-
-Danbooru.Blacklist = Blacklist;
+  return ast.match(new Post(post.post));
+};
