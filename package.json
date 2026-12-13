@@ -10,6 +10,8 @@
     "node": ">=24"
   },
   "scripts": {
+    "build": "vite build",
+    "dev": "vite",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
@@ -17,36 +19,21 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "^5.0.0",
-    "@babel/preset-env": "^7.28.0",
-    "@babel/preset-typescript": "^7.27.1",
-    "@babel/register": "^7.27.1",
     "@tsconfig/strictest": "^2.0.5",
     "@types/eslint": "^9.6.1",
     "@types/jquery": "^3.5.32",
     "@types/lodash": "^4.17.20",
     "@types/node": "^24.1.0",
     "@violentmonkey/types": "^0.2.2",
-    "babel-loader": "^10.0.0",
-    "babel-preset-solid": "^1.9.6",
     "clsx": "^2.1.1",
-    "css-loader": "^7.1.2",
     "eslint": "^9.32.0",
     "eslint-plugin-format": "^1.0.1",
     "eslint-plugin-solid": "^0.14.5",
-    "eslint-webpack-plugin": "^5.0.2",
-    "fork-ts-checker-webpack-plugin": "^9.1.0",
-    "jquery": "^3.7.1",
-    "lodash": "^4.17.21",
-    "sass": "^1.89.2",
-    "sass-loader": "^16.0.5",
     "solid-js": "^1.9.7",
     "type-fest": "^4.41.0",
     "typescript": "^5.8.3",
-    "vitest": "^5.1.2",
-    "webpack": "^5.100.2",
-    "webpack-cli": "^6.0.1",
-    "webpack-dev-server": "^5.2.2",
-    "webpack-merge": "^6.0.1",
-    "webpack-userscript": "^3.2.3"
+    "vite": "^8.4.2",
+    "vite-plugin-monkey": "^8.1.1",
+    "vitest": "^5.1.2"
   }
 }
