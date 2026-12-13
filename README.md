@@ -25,13 +25,33 @@ Either:
 
 Adds button for uploading to Danbooru onto various websites.
 
-[Details](readme/upload-to-danbooru.md) | [Install](/dist/upload-to-danbooru.user.js?raw=1)
+[Details](readme/upload-to-danbooru.md) | [Install](/dist/upload-to-danbooru.user.js?raw=1) | [Install BetterDiscord plugin](/dist/upload-to-danbooru.bd.plugin.js?raw=1)
+
+_The BetterDiscord plugin is no longer maintained and may not work with the current Discord._
 
 ### Blacklist2
 
 Extended blacklist rule syntax, with logical operators, metatags, and other stuff.
 
 [Details](readme/blacklist2.md) | [Install](/dist/blacklist2.user.js?raw=1)
+
+### Plus-Minus
+
+Adds back the "+ -" links next to tags in tag lists.
+
+[Install](/dist/plus-minus.user.js?raw=1)
+
+### Expand Search Box
+
+Replaces the tag search box with a text area that grows to fit long searches.<br>
+Enter submits the search, Shift+Enter adds a line break.
+
+[Install](/dist/expand-search-box.user.js?raw=1)
+
+## Abandoned scripts
+
+_These scripts are no longer maintained and may not work with the current Danbooru.
+Most of them have been reimplemented natively in [danbooru fork](https://github.com/hdk5/nekosuna)._
 
 ### Mediaasset Panzoom
 
@@ -65,12 +85,6 @@ Adds highlighting to the post create/edit tag input field.
 </details>
 
 [Install](/dist/input-tag-highlight.user.js?raw=1)
-
-### Plus-Minus
-
-Adds back the "+ -" links next to tags in tag lists.
-
-[Install](/dist/plus-minus.user.js?raw=1)
 
 ### Sticky Search
 
@@ -116,11 +130,29 @@ Adds tools to copy commentary and apply tag scripts to related posts on the Add 
 
 [Install](/dist/copy-commentary.user.js?raw=1)
 
+### Patch Fetch Commentary
+
+Adds a "Fetch (alt.)" button to the Add Commentary dialog that fetches the commentary through another Danbooru instance, set by the `booru` value in the userscript manager's settings (`https://danbooru.donmai.us` by default).
+
+[Install](/dist/patch-fetch-commentary.user.js?raw=1)
+
 ### Fix Pixiv Source
 
 Adds a button on the upload page to quickly fix stale pixiv source urls in case of md5-match revisions.
 
 [Install](/dist/fix-pixiv-source.user.js?raw=1)
+
+### Is First Upload?
+
+Shows on the upload and media asset pages whether you were the first to upload the media asset, and how long ago it was created.
+
+[Install](/dist/is-first-upload.user.js?raw=1)
+
+### Fix Twitter Logo
+
+Replaces the Twitter logo on Danbooru with the old one.
+
+[Install](/dist/fix-twitter-logo.user.js?raw=1)
 
 ### XHS - Copy DText
 
