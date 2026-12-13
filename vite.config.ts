@@ -1,8 +1,8 @@
 import monkey from 'vite-plugin-monkey';
 import { defineConfig } from 'vitest/config';
 
-// Only blacklist2 is built. tag-preview is abandoned: its dist/ output is frozen
-// and its source is kept only for linting and typechecking.
+// Only blacklist2 is built. The other scripts are hand-written in dist/, and the
+// abandoned ones are kept there as they were last released.
 
 const REPO_URL = 'https://github.com/hdk5/danbooru.user.js';
 const DIST_URL = `${REPO_URL}/raw/master/dist`;

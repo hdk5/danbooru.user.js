@@ -10,19 +10,15 @@
   },
   "eslint.validate": [
     "javascript",
-    "javascriptreact",
     "typescript",
-    "typescriptreact",
     "html",
     "markdown",
     "json",
     "jsonc",
     "yaml",
-    "css",
-    "scss"
+    "css"
   ],
   "cSpell.words": [
-    "clsx",
     "danbooru"
   ]
 }

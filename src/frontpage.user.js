@@ -1,1 +1,0 @@
-../dist/frontpage.user.js

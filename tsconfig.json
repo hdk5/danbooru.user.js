@@ -2,12 +2,10 @@
   "extends": "@tsconfig/strictest/tsconfig.json",
   "compilerOptions": {
     "target": "ESNext",
-    "jsx": "preserve",
-    "jsxImportSource": "solid-js",
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "resolveJsonModule": true,
-    "types": [],
+    "types": ["jquery"],
     "allowJs": true,
     "checkJs": false,
     "noEmit": true

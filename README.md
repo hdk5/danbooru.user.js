@@ -50,7 +50,8 @@ Enter submits the search, Shift+Enter adds a line break.
 
 ## Abandoned scripts
 
-_These scripts are no longer maintained, for obvious reasons, and may not work with the current Danbooru._
+_These scripts are no longer maintained, for obvious reasons, and may not work with the current Danbooru.
+Only their last released builds are kept in `dist/`; their sources were removed, and can be found in the git history._
 
 ### Mediaasset Panzoom
 

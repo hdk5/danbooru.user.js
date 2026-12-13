@@ -25,11 +25,4 @@ declare class Blacklist {
 
 declare let Danbooru: {
   Blacklist: typeof Blacklist;
-  RelatedTag: {
-    current_tags: () => string[];
-    update_selected: () => void;
-  };
-  Utility: {
-    splitWords: (string: string | null | undefined) => string[];
-  };
 };

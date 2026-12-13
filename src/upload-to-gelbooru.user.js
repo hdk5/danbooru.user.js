@@ -1,1 +1,0 @@
-../dist/upload-to-gelbooru.user.js
