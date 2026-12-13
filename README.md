@@ -50,8 +50,7 @@ Enter submits the search, Shift+Enter adds a line break.
 
 ## Abandoned scripts
 
-_These scripts are no longer maintained and may not work with the current Danbooru.
-Most of them have been reimplemented natively in [danbooru fork](https://github.com/hdk5/nekosuna)._
+_These scripts are no longer maintained, for obvious reasons, and may not work with the current Danbooru._
 
 ### Mediaasset Panzoom
 
