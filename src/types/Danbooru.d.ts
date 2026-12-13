@@ -23,6 +23,9 @@ declare let Danbooru: {
     current_tags: () => string[]
     update_selected: () => void
   }
+  Utility: {
+    splitWords: (string: string | null | undefined) => string[]
+  }
 }
 
 interface PostHTMLDataset extends DOMStringMap {

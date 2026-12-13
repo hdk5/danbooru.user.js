@@ -10,7 +10,7 @@
     "types": [],
     "allowJs": true,
     "checkJs": false,
-    "outDir": "out-tsc",
-    "sourceMap": true
-  }
+    "noEmit": true
+  },
+  "include": ["src", "test", "vite.config.ts"]
 }
