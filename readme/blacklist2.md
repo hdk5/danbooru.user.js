@@ -53,47 +53,60 @@ Advanced blacklist rule grammar for Danbooru.
   - `score:5,6,7`
   - `score:5,7..9`
 
-- `tagcount` metagag
+- count metatags, all supporting ranges (see `score`)
 
-  - ranges are also supported (see `score`)
+  - `upvotes`, `downvotes`, `favcount`
+  - `tagcount`: the number of tags
+  - `arttags`, `copytags`, `chartags`, `gentags`, `metatags`: the number of artist, copyright, character, general and meta tags (e.g. `gentags:<10`)
+  - `width`, `height`
+  - `id`
+  - `uploaderid` (e.g. `uploaderid:748553`)
 
-- `uploaderid` metatag
+- `age` metatag
 
-  - `uploaderid:748553`
-  - ranges are also supported (see `score`)
+  - `age:<1d`: posted less than a day ago
+  - `age:>1w`: posted more than a week ago
+  - `age:1d..1w`
+  - units: `s`, `mi`/`m`, `h`, `d`, `w`, `mo`, `y` (and longer forms like `days`), combinable from largest to smallest (`1d12h`)
+  - e.g. `age:<1d gentags:<10` hides new posts that aren't tagged much yet
+
+- `user` metatag
+
+  - `user:albert`: uploaded by albert
 
 - `status` metatag
 
-  - `is:pending`
-  - `is:flagged`
-  - `is:deleted`
-  - `is:banned`
-  - `is:active`
+  - `status:pending`
+  - `status:flagged`
+  - `status:deleted`
+  - `status:banned`
+  - `status:active`
 
 - `has` metatag
 
   - `has:parent`
   - `has:children`/`has:child`
 
+- `parent` and `child` metatags
+
+  - `parent:none`, `parent:any`, `parent:1234` (the post 1234 and its children)
+  - `child:none`, `child:any`
+
 - `is` metatag
   - `is:parent` (`has:children` alias)
   - `is:child` (`has:parent` alias)
-  - `is:pending` (`rating:pending` alias)
-  - `is:flagged` (`rating:flagged` alias)
-  - `is:deleted` (`rating:deleted` alias)
-  - `is:banned` (`rating:banned` alias)
-  - `is:active` (`rating:active` alias)
-  - `is:general` (`rating:general` alias)
-  - `is:sensitive` (`rating:sensitive` alias)
-  - `is:questionable` (`rating:questionable` alias)
-  - `is:explicit` (`rating:explicit` alias)
+  - `is:pending`, `is:flagged`, `is:deleted`, `is:banned`, `is:active` (`status:` aliases)
+  - `is:general`, `is:sensitive`, `is:questionable`, `is:explicit` (`rating:` aliases)
   - `is:safe` (`rating:s` alias)
   - `is:nsfw` (`rating:q,e` alias)
   - `is:sfw` (`rating:g,s` alias)
 
-- `vote` metatag (non-standard)
-  - `vote:1`
-  - `vote:0`
-  - `vote:-1`
-  - ranges are also supported (see `score`)
-  - works only on post page and posts gallery, requires scores to be shown
+- `upvote` and `downvote` metatags
+
+  - `upvote:me`: posts you upvoted
+  - `downvote:me`: posts you downvoted
+  - the value doesn't matter: these only match your own votes, like the `upvote:`/`downvote:` tags in tag scripts
+
+## Data that isn't on the page
+
+Thumbnails only carry a post's tags, rating, status, score and uploader. When a rule needs anything else (like `gentags`, `age` or `upvote`, for posts whose vote buttons aren't shown), it's fetched from the API, in one batch per page, and the posts the rule might match stay hidden until it arrives.

@@ -1,177 +1,130 @@
-// TODO: get rid of AST -> Blacklist2 dependencies
-import type { Post } from './Post';
+// The syntax tree of a blacklist rule, as plain objects: n-ary `and`/`or`, unary `not`/`opt`, and tag, wildcard and
+// metatag leaves. Modeled on Danbooru's PostQuery::AST.
 
-import { Metatag } from './Metatag';
+export type AST
+  = | { type: 'all' }
+    | { type: 'none' }
+    | { type: 'tag'; name: string }
+    | { type: 'wildcard'; name: string }
+    | { type: 'metatag'; name: string; value: string }
+    | { type: 'not'; child: AST }
+    | { type: 'opt'; child: AST }
+    | { type: 'and'; children: AST[] }
+    | { type: 'or'; children: AST[] };
 
-export abstract class AST {
-  abstract match(post: Post): boolean;
+export function all(): AST {
+  return { type: 'all' };
+}
 
-  simplify(): AST {
-    return this;
+export function none(): AST {
+  return { type: 'none' };
+}
+
+export function tag(name: string): AST {
+  return { type: 'tag', name: name.toLowerCase() };
+}
+
+export function wildcard(name: string): AST {
+  return { type: 'wildcard', name: name.toLowerCase() };
+}
+
+export function metatag(name: string, value: string): AST {
+  return { type: 'metatag', name: name.toLowerCase(), value };
+}
+
+export function not(child: AST): AST {
+  return { type: 'not', child };
+}
+
+export function opt(child: AST): AST {
+  return { type: 'opt', child };
+}
+
+export function and(...children: AST[]): AST {
+  return { type: 'and', children };
+}
+
+export function or(...children: AST[]): AST {
+  return { type: 'or', children };
+}
+
+// Apply `fn` to a node, then to the children of the result, top-down.
+function rewrite(ast: AST, fn: (ast: AST) => AST): AST {
+  const node = fn(ast);
+  switch (node.type) {
+    case 'and':
+    case 'or':
+      return { type: node.type, children: node.children.map(child => rewrite(child, fn)) };
+    case 'not':
+    case 'opt':
+      return { type: node.type, child: rewrite(node.child, fn) };
+    case 'all':
+    case 'none':
+    case 'tag':
+    case 'wildcard':
+    case 'metatag':
+      return node;
   }
 }
 
-export class ASTAll extends AST {
-  override match(_post: Post): boolean {
-    return true;
+// `... ~A ~B ...` = `... (or A B) ...`
+function rewriteOpts(node: AST): AST {
+  if (node.type !== 'and' && node.type !== 'or') {
+    return node;
+  }
+
+  const opts = node.children.filter(child => child.type === 'opt');
+  if (opts.length === 0) {
+    return node;
+  }
+
+  const nonOpts = node.children.filter(child => child.type !== 'opt');
+  return { type: node.type, children: [or(...opts.map(child => child.child)), ...nonOpts] };
+}
+
+// Remove single-child `and`/`or` nodes, flatten nested ones, remove double negations, and push negations down to the
+// leaves (De Morgan's laws). Children are simplified before their parent flattens them, so one pass is enough.
+function simplify(node: AST): AST {
+  switch (node.type) {
+    case 'and':
+    case 'or': {
+      const children = node.children.map(simplify).flatMap(child => child.type === node.type ? child.children : [child]);
+      return children.length === 1 ? children[0]! : { type: node.type, children };
+    }
+    case 'not':
+      return simplifyNot(node.child);
+    case 'opt':
+      return opt(simplify(node.child));
+    case 'all':
+    case 'none':
+    case 'tag':
+    case 'wildcard':
+    case 'metatag':
+      return node;
   }
 }
 
-export class ASTNone extends AST {
-  override match(_post: Post): boolean {
-    return false;
+// Simplify `-child`.
+function simplifyNot(child: AST): AST {
+  switch (child.type) {
+    case 'not':
+      return simplify(child.child);
+    case 'and':
+      return simplify(or(...child.children.map(not)));
+    case 'or':
+      return simplify(and(...child.children.map(not)));
+    case 'opt':
+    case 'all':
+    case 'none':
+    case 'tag':
+    case 'wildcard':
+    case 'metatag':
+      return not(simplify(child));
   }
 }
 
-export class ASTAnd extends AST {
-  constructor(
-    readonly left: AST,
-    readonly right: AST,
-  ) {
-    super();
-  }
-
-  override match(post: Post): boolean {
-    return this.left.match(post) && this.right.match(post);
-  }
-
-  override simplify(): AST {
-    const left = this.left.simplify();
-    const right = this.right.simplify();
-
-    if (left instanceof ASTNone || right instanceof ASTNone) {
-      return new ASTNone();
-    }
-
-    if (left instanceof ASTAll) {
-      return right;
-    }
-
-    if (right instanceof ASTAll) {
-      return left;
-    }
-
-    if (left instanceof ASTAnd) {
-      return new ASTAnd(left.left, new ASTAnd(left.right, right).simplify());
-    }
-
-    return new ASTAnd(left, right);
-  }
-}
-
-export class ASTOr extends AST {
-  constructor(
-    readonly left: AST,
-    readonly right: AST,
-  ) {
-    super();
-  }
-
-  override match(post: Post): boolean {
-    return this.left.match(post) || this.right.match(post);
-  }
-
-  override simplify(): AST {
-    const left = this.left.simplify();
-    const right = this.right.simplify();
-
-    if (left instanceof ASTAll || right instanceof ASTAll) {
-      return new ASTAll();
-    }
-
-    if (left instanceof ASTNone) {
-      return right;
-    }
-
-    if (right instanceof ASTNone) {
-      return left;
-    }
-
-    if (left instanceof ASTOr) {
-      return new ASTOr(left.left, new ASTOr(left.right, right).simplify());
-    }
-
-    return new ASTOr(left, right);
-  }
-}
-
-export class ASTNot extends AST {
-  constructor(readonly node: AST) {
-    super();
-  }
-
-  override match(post: Post): boolean {
-    return !this.node.match(post);
-  }
-
-  override simplify(): AST {
-    const node = this.node.simplify();
-
-    if (node instanceof ASTAll) {
-      return new ASTNone();
-    }
-
-    if (node instanceof ASTNone) {
-      return new ASTAll();
-    }
-
-    if (node instanceof ASTNot) {
-      return node.node;
-    }
-
-    return new ASTNot(node);
-  }
-}
-
-export class ASTTag extends AST {
-  constructor(readonly tag: string) {
-    super();
-    this.tag = this.tag.toLowerCase();
-  }
-
-  override match(post: Post): boolean {
-    return post.tags
-      .map(tag => tag.toLowerCase())
-      .includes(this.tag.toLowerCase());
-  }
-}
-
-export class ASTWildcard extends AST {
-  private regex: RegExp;
-
-  constructor(readonly wildcard: string) {
-    super();
-
-    const pattern = this.wildcard
-      .replace(/[|\\{}()[\]^$+*?.]/g, '\\$&')
-      .replace(/-/g, '\\x2d')
-      .replace(/\\\*/g, '[\\s\\S]*');
-    this.regex = new RegExp(`^${pattern}$`, 'i');
-  }
-
-  override match(post: Post): boolean {
-    return post.tags.some(
-      (tag: string): boolean => this.regex.exec(tag) !== null,
-    );
-  }
-}
-
-export class ASTMetatag extends AST {
-  constructor(
-    readonly name: string,
-    readonly value: string,
-  ) {
-    super();
-    this.name = this.name.toLowerCase();
-  }
-
-  override match(post: Post): boolean {
-    const metatag = Metatag.create(this.name, this.value);
-
-    if (metatag === null) {
-      return false;
-    }
-
-    return metatag.match(post);
-  }
+// Convert to negation normal form: replace `~` with `or`, remove redundant `and`/`or` nodes and double negations,
+// and push negations down to the leaves.
+export function normalize(ast: AST): AST {
+  return simplify(rewrite(ast, rewriteOpts));
 }

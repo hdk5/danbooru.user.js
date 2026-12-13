@@ -5,7 +5,13 @@ declare class BlacklistRule {
 }
 
 declare class BlacklistPost {
-  post: PostHTMLElement;
+  post: HTMLElement;
+  applyRules: () => void;
+}
+
+// A post element: upstream attaches its blacklist post to it once the blacklist is applied.
+interface BlacklistPostElement extends HTMLElement {
+  post?: BlacklistPost;
 }
 
 declare class Blacklist {
@@ -27,15 +33,3 @@ declare let Danbooru: {
     splitWords: (string: string | null | undefined) => string[];
   };
 };
-
-interface PostHTMLDataset extends DOMStringMap {
-  tags: string;
-  score: string;
-  rating: string;
-  uploaderId: string;
-  flags: string;
-}
-
-interface PostHTMLElement extends HTMLElement {
-  readonly dataset: PostHTMLDataset;
-}

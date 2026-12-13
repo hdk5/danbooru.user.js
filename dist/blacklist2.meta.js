@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Danbooru - Blacklist2
 // @namespace    https://github.com/hdk5/danbooru.user.js
-// @version      20261213035508
+// @version      20261213052126
 // @author       hdk5
 // @license      MIT
 // @homepageURL  https://github.com/hdk5/danbooru.user.js
